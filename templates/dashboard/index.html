@@ -1,0 +1,33 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<h1 class="dash-title">Overview</h1>
+<div class="kpis">
+  <div class="kpi"><span>Total revenue</span><strong>€{{ summary.all.revenue|floatformat:2 }}</strong></div>
+  <div class="kpi"><span>Total orders</span><strong>{{ summary.all.orders }}</strong></div>
+  <div class="kpi"><span>Active products</span><strong>{{ product_count }}</strong></div>
+  <div class="kpi"><span>Today</span><strong>€{{ summary.today.revenue|floatformat:2 }}</strong><small>{{ summary.today.orders }} order{{ summary.today.orders|pluralize }}</small></div>
+</div>
+
+<div class="dash-grid">
+  <section class="panel">
+    <h2>Sales overview <small>last 14 days</small></h2>
+    {% include 'dashboard/_bars.html' with series=daily chart_title='Revenue per day, last 14 days' %}
+  </section>
+  <section class="panel">
+    <h2>Ingredients</h2>
+    <ul class="stock-list">
+      {% for inv in inventories %}
+      <li><span>{{ inv.ingredient.name }}</span>
+        <span>{{ inv.quantity|floatformat:"-2" }} {{ inv.ingredient.unit }}
+          {% if inv.is_low %}<span class="pill pill-warn">Low</span>{% else %}<span class="pill pill-ok">OK</span>{% endif %}</span></li>
+      {% empty %}<li>No ingredients.</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+
+<section class="panel">
+  <h2>Recent transactions <a class="more" href="{% url 'dashboard:orders' %}">All orders →</a></h2>
+  {% include 'dashboard/_orders_table.html' with order_list=recent_orders %}
+</section>
+{% endblock %}

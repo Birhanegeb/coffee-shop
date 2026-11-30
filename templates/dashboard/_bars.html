@@ -1,0 +1,9 @@
+<div class="bars" role="img" aria-label="{{ chart_title }}">
+  {% for s in series %}
+  <div class="bar-col" title="{{ s.label }}: €{{ s.total|floatformat:2 }}">
+    <span class="bar-val">{% if s.total %}€{{ s.total|floatformat:0 }}{% endif %}</span>
+    <div class="bar-track"><div class="bar" style="height:{{ s.pct }}%"></div></div>
+    <span class="bar-label">{{ s.label }}</span>
+  </div>
+  {% endfor %}
+</div>

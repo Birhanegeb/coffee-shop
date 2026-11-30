@@ -1,0 +1,16 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<div class="dash-head"><h1 class="dash-title">Users</h1>
+  {% if perms.auth.add_user %}<a class="btn btn-primary" href="{% url 'accounts:user_create' %}">Add administrator</a>{% endif %}</div>
+<div class="table-wrap"><table class="table">
+  <thead><tr><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Last login</th><th class="num">Actions</th></tr></thead>
+  <tbody>{% for u in users %}
+  <tr><td><strong>{{ u.username }}</strong></td><td>{{ u.email|default:"—" }}</td>
+    <td>{% if u.is_superuser %}Owner (superuser){% elif u.is_staff %}Administrator{% else %}—{% endif %}</td>
+    <td><span class="pill {% if u.is_active %}pill-ok{% else %}pill-off{% endif %}">{% if u.is_active %}Active{% else %}Deactivated{% endif %}</span></td>
+    <td>{{ u.last_login|date:"d M Y, H:i"|default:"never" }}</td>
+    <td class="num">{% if perms.auth.change_user and u.pk != request.user.pk %}
+      <form method="post" action="{% url 'accounts:user_toggle' u.pk %}">{% csrf_token %}<button class="btn btn-small btn-ghost">{% if u.is_active %}Deactivate{% else %}Activate{% endif %}</button></form>{% endif %}</td></tr>
+  {% endfor %}</tbody></table></div>
+{% endblock %}

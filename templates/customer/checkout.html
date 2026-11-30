@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Checkout · {{ shop_name }}{% endblock %}
+{% block content %}
+<h1 class="page-title">Checkout</h1>
+<div class="cart-layout">
+  <section class="panel">
+    <h2>Pay by card</h2>
+    <p class="muted">Pays the exact total of €{{ total|floatformat:2 }}. This is a simulation: no card details are asked for and nothing is charged.</p>
+    <form method="post" class="js-once">
+      {% csrf_token %}
+      <input type="hidden" name="payment_method" value="card">
+      <button class="btn btn-primary btn-block" type="submit"{% if blocked %} disabled{% endif %}>Pay €{{ total|floatformat:2 }} by card</button>
+    </form>
+
+    <div class="divider"><span>or pay with cash</span></div>
+
+    <h2>Insert coins</h2>
+    <p class="muted">Enter how many of each coin you are inserting.</p>
+    {% if error %}<div class="msg msg-error" role="alert">{{ error }}{% if received is not None %} You inserted €{{ received|floatformat:2 }}; the total is €{{ total|floatformat:2 }}.{% endif %}</div>{% endif %}
+    <form method="post" id="pay-form" data-due="{{ total|floatformat:'2u' }}" novalidate>
+      {% csrf_token %}
+      <div class="coin-grid">
+        {% for c in coin_rows %}
+        <label class="coin"><span class="coin-label">{{ c.label }}</span>
+          <input type="number" inputmode="numeric" min="0" max="999" step="1" name="coin_{{ c.cents }}" data-cents="{{ c.cents }}" value="{{ c.value }}" placeholder="0"></label>
+        {% endfor %}
+      </div>
+      <dl class="totals">
+        <div><dt>Total to pay</dt><dd>€{{ total|floatformat:2 }}</dd></div>
+        <div><dt>Inserted</dt><dd id="received">€0.00</dd></div>
+        <div><dt id="diff-label">Still to insert</dt><dd id="diff">€{{ total|floatformat:2 }}</dd></div>
+      </dl>
+      <input type="hidden" name="payment_method" value="cash">
+      <button class="btn btn-ghost btn-block" type="submit"{% if blocked %} disabled{% endif %}>Pay with coins</button>
+    </form>
+  </section>
+  <aside class="summary">
+    <h2>Your order</h2>
+    <ul class="mini-list">
+      {% for line in lines %}<li><span>{{ line.quantity }} × {{ line.variant.product.name }} ({{ line.variant.get_size_display }})</span><span>€{{ line.line_total|floatformat:2 }}</span></li>{% endfor %}
+    </ul>
+    <p class="summary-total">€{{ total|floatformat:2 }}</p>
+    <a class="btn btn-ghost btn-block" href="{% url 'orders:cart' %}">Edit cart</a>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Products{% endblock %}
+{% block content %}
+<div class="dash-head"><h1 class="dash-title">Products</h1>
+  {% if perms.products.add_product %}<a class="btn btn-primary" href="{% url 'dashboard:product_create' %}">Add product</a>{% endif %}</div>
+<div class="table-wrap"><table class="table">
+  <thead><tr><th></th><th>Name</th><th>Sizes &amp; prices</th><th>Status</th><th class="num">Actions</th></tr></thead>
+  <tbody>
+  {% for p in products %}
+  <tr class="{% if not p.is_active %}is-inactive{% endif %}">
+    <td class="thumb-cell">{% if p.image %}<img class="thumb" src="{{ p.image.url }}" alt="">{% else %}<span class="thumb thumb-empty">☕</span>{% endif %}</td>
+    <td><strong>{{ p.name }}</strong><br><span class="muted">{{ p.category|default:"No category" }}</span></td>
+    <td>{% for v in p.variants.all %}<span class="pill {% if v.is_enabled %}pill-ok{% else %}pill-off{% endif %}" title="{% if v.is_enabled %}Enabled{% else %}Disabled{% endif %}">{{ v.get_size_display }} €{{ v.price|floatformat:2 }}</span> {% empty %}—{% endfor %}</td>
+    <td>
+      <span class="pill {% if p.is_active %}pill-ok{% else %}pill-off{% endif %}">{% if p.is_active %}Active{% else %}Inactive{% endif %}</span>
+      <span class="pill {% if p.is_available %}pill-ok{% else %}pill-warn{% endif %}">{% if p.is_available %}Orderable{% else %}Paused{% endif %}</span>
+    </td>
+    <td class="num actions">
+      {% if perms.products.change_product %}
+      <a class="btn btn-small" href="{% url 'dashboard:product_edit' p.pk %}">Edit</a>
+      <form method="post" action="{% url 'dashboard:product_toggle' p.pk %}">{% csrf_token %}<input type="hidden" name="field" value="is_available"><button class="btn btn-small btn-ghost">{% if p.is_available %}Pause{% else %}Resume{% endif %}</button></form>
+      <form method="post" action="{% url 'dashboard:product_toggle' p.pk %}">{% csrf_token %}<input type="hidden" name="field" value="is_active"><button class="btn btn-small btn-ghost">{% if p.is_active %}Deactivate{% else %}Activate{% endif %}</button></form>
+      {% endif %}
+      {% if perms.products.delete_product %}
+      <form method="post" action="{% url 'dashboard:product_delete' p.pk %}" data-confirm="Delete {{ p.name }}? This cannot be undone.">{% csrf_token %}<button class="btn btn-small btn-danger">Delete</button></form>
+      {% endif %}
+    </td>
+  </tr>
+  {% empty %}<tr><td colspan="5" class="empty-cell">No products yet.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

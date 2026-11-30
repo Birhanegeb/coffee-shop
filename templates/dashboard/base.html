@@ -1,0 +1,41 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{% block title %}Dashboard{% endblock %} · {{ shop_name }}</title>
+  <link rel="stylesheet" href="{% static 'css/shop.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+</head>
+<body class="dash">
+  <aside class="dash-side">
+    <a class="dash-brand" href="{% url 'dashboard:index' %}">{{ shop_name }}<small>Management</small></a>
+    <nav class="dash-nav" aria-label="Dashboard">
+      <a href="{% url 'dashboard:index' %}" class="{% if nav == 'overview' %}is-active{% endif %}">Overview</a>
+      {% if perms.products.view_product %}<a href="{% url 'dashboard:products' %}" class="{% if nav == 'products' %}is-active{% endif %}">Products</a>{% endif %}
+      {% if perms.inventory.view_inventory %}<a href="{% url 'dashboard:inventory' %}" class="{% if nav == 'inventory' %}is-active{% endif %}">Inventory{% if low_stock_items %}<span class="pill pill-warn">{{ low_stock_items|length }}</span>{% endif %}</a>{% endif %}
+      <a href="{% url 'dashboard:orders' %}" class="{% if nav == 'orders' %}is-active{% endif %}">Orders</a>
+      <a href="{% url 'dashboard:reports' %}" class="{% if nav == 'reports' %}is-active{% endif %}">Reports</a>
+      {% if perms.auth.view_user %}<a href="{% url 'accounts:users' %}" class="{% if nav == 'users' %}is-active{% endif %}">Users</a>{% endif %}
+    </nav>
+    <div class="dash-foot">
+      <a href="{% url 'products:home' %}" target="_blank" rel="noopener">View shop ↗</a>
+      <span class="muted-light">Signed in as {{ request.user.username }}</span>
+      <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="link-light" type="submit">Log out</button></form>
+    </div>
+  </aside>
+
+  <div class="dash-main">
+    {% if low_stock_items %}
+    <div class="alert alert-warn" role="alert"><strong>Low stock:</strong>
+      {% for i in low_stock_items %}{{ i.ingredient.name }} ({{ i.quantity|floatformat:"-2" }} {{ i.ingredient.unit }}){% if not forloop.last %}, {% endif %}{% endfor %}
+      {% if perms.inventory.view_inventory %}· <a href="{% url 'dashboard:inventory' %}">Manage stock</a>{% endif %}
+    </div>
+    {% endif %}
+    {% for m in messages %}<div class="alert alert-{{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
+    {% block content %}{% endblock %}
+  </div>
+  <script src="{% static 'js/dashboard.js' %}" defer></script>
+</body>
+</html>

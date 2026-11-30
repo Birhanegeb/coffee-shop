@@ -1,0 +1,16 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+<h1 class="dash-title">Orders</h1>
+<form method="get" class="filters">
+  <input type="search" name="q" value="{{ form.q.value|default:'' }}" placeholder="Order number">
+  {{ form.status }}
+  <label class="inline-label">From {{ form.date_from }}</label>
+  <label class="inline-label">To {{ form.date_to }}</label>
+  <button class="btn btn-small btn-primary">Filter</button>
+  <a class="btn btn-small btn-ghost" href="{% url 'dashboard:orders' %}">Reset</a>
+</form>
+{% if form.errors %}<div class="alert alert-error">Please check the filter values (dates as YYYY-MM-DD).</div>{% endif %}
+{% include 'dashboard/_orders_table.html' with order_list=page %}
+{% include 'dashboard/_pager.html' %}
+{% endblock %}

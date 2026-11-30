@@ -1,0 +1,28 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Order {{ order.number }}{% endblock %}
+{% block content %}
+<div class="dash-head"><h1 class="dash-title">Order {{ order.number }}</h1>
+  <a class="btn btn-ghost" href="{% url 'dashboard:orders' %}">Back</a></div>
+<div class="dash-grid">
+  <section class="panel">
+    <h2>Items</h2>
+    <table class="table"><thead><tr><th>Drink</th><th>Size</th><th class="num">Qty</th><th class="num">Price paid</th><th class="num">Total</th></tr></thead>
+    <tbody>{% for i in order.items.all %}<tr><td>{{ i.product_name }}</td><td>{{ i.size_label }}</td><td class="num">{{ i.quantity }}</td><td class="num">€{{ i.unit_price|floatformat:2 }}</td><td class="num">€{{ i.line_total|floatformat:2 }}</td></tr>{% endfor %}</tbody>
+    <tfoot><tr><td colspan="4">Order total</td><td class="num">€{{ order.total|floatformat:2 }}</td></tr></tfoot></table>
+  </section>
+  <section class="panel">
+    <h2>Details</h2>
+    <dl class="facts">
+      <div><dt>Status</dt><dd><span class="pill pill-{{ order.status }}">{{ order.get_status_display }}</span></dd></div>
+      <div><dt>Date</dt><dd>{{ order.created_at|date:"d M Y, H:i" }}</dd></div>
+      {% if order.payment %}
+      <div><dt>Payment</dt><dd>{{ order.payment.get_method_display }} · {{ order.payment.get_status_display }}</dd></div>
+      <div><dt>Received</dt><dd>€{{ order.payment.amount_received|floatformat:2 }}</dd></div>
+      <div><dt>Change</dt><dd>€{{ order.payment.change_returned|floatformat:2 }}</dd></div>
+      {% endif %}
+    </dl>
+    <h2>Ingredients used</h2>
+    <ul class="stock-list">{% for m in movements %}<li><span>{{ m.inventory.ingredient.name }}</span><span>{{ m.change|floatformat:"-2" }} {{ m.inventory.ingredient.unit }}</span></li>{% empty %}<li>—</li>{% endfor %}</ul>
+  </section>
+</div>
+{% endblock %}

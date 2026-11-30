@@ -1,0 +1,10 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Add administrator{% endblock %}
+{% block content %}
+<div class="dash-head"><h1 class="dash-title">Add administrator</h1><a class="btn btn-ghost" href="{% url 'accounts:users' %}">Back</a></div>
+<form method="post" class="panel form-stack narrow">{% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for f in form %}<div class="field">{{ f.label_tag }} {{ f }}{% if f.help_text %}<small class="muted">{{ f.help_text|safe }}</small>{% endif %}{{ f.errors }}</div>{% endfor %}
+  <button class="btn btn-primary" type="submit">Create administrator</button>
+</form>
+{% endblock %}

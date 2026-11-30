@@ -1,0 +1,38 @@
+<article class="card product{% if not product.shop_available %} is-soldout{% endif %}">
+  <div class="card-media">
+    {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+    {% else %}{% include 'customer/_placeholder.html' %}{% endif %}
+    <span class="badge {% if product.shop_available %}badge-ok{% else %}badge-out{% endif %}">{% if product.shop_available %}Available{% else %}Sold out{% endif %}</span>
+  </div>
+  <div class="card-body">
+    <h3>{{ product.name }}</h3>
+    {% if product.description %}<p class="desc">{{ product.description }}</p>{% endif %}
+
+    <form method="post" action="{% url 'orders:cart_add' %}" class="add-form js-add-form" novalidate>
+      {% csrf_token %}
+      {% if product.has_size_choice %}
+        <fieldset class="sizes">
+          <legend class="sr-only">Choose a size for {{ product.name }}</legend>
+          {% for v in product.shop_variants %}
+          <label class="size-opt{% if not v.orderable %} is-disabled{% endif %}">
+            <input type="radio" name="variant_id" value="{{ v.pk }}" data-price="{{ v.price|floatformat:'2u' }}"{% if not v.orderable %} disabled{% endif %}>
+            <span class="size-name">{{ v.get_size_display }}</span>
+            <span class="size-price">€{{ v.price|floatformat:2 }}</span>
+          </label>
+          {% endfor %}
+        </fieldset>
+        <p class="form-error js-size-error" hidden>Please select a size.</p>
+      {% else %}
+        <input type="hidden" name="variant_id" value="{{ product.single_variant.pk }}">
+      {% endif %}
+
+      <div class="card-foot">
+        <p class="price js-price">
+          {% if product.has_size_choice %}<span class="from js-from">from </span>€{{ product.min_price|floatformat:2 }}
+          {% else %}€{{ product.single_variant.price|floatformat:2 }}{% endif %}
+        </p>
+        <button class="btn btn-primary" type="submit"{% if not product.shop_available %} disabled{% endif %}>Add to cart</button>
+      </div>
+    </form>
+  </div>
+</article>

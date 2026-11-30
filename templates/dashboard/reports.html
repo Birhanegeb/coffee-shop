@@ -1,0 +1,31 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h1 class="dash-title">Sales &amp; reports</h1>
+<div class="kpis">
+  <div class="kpi"><span>Today</span><strong>€{{ summary.today.revenue|floatformat:2 }}</strong><small>{{ summary.today.orders }} order{{ summary.today.orders|pluralize }}</small></div>
+  <div class="kpi"><span>This week</span><strong>€{{ summary.week.revenue|floatformat:2 }}</strong><small>{{ summary.week.orders }} order{{ summary.week.orders|pluralize }}</small></div>
+  <div class="kpi"><span>This month</span><strong>€{{ summary.month.revenue|floatformat:2 }}</strong><small>{{ summary.month.orders }} order{{ summary.month.orders|pluralize }}</small></div>
+  <div class="kpi"><span>Total sales</span><strong>€{{ summary.all.revenue|floatformat:2 }}</strong><small>{{ summary.all.orders }} order{{ summary.all.orders|pluralize }}</small></div>
+</div>
+
+<div class="dash-grid three">
+  <section class="panel"><h2>Daily revenue <small>14 days</small></h2>{% include 'dashboard/_bars.html' with series=daily chart_title='Daily revenue' %}</section>
+  <section class="panel"><h2>Weekly revenue <small>8 weeks</small></h2>{% include 'dashboard/_bars.html' with series=weekly chart_title='Weekly revenue' %}</section>
+  <section class="panel"><h2>Monthly revenue <small>6 months</small></h2>{% include 'dashboard/_bars.html' with series=monthly chart_title='Monthly revenue' %}</section>
+</div>
+
+<div class="period-tabs" role="tablist" aria-label="Period for product sales">
+  {% for p in periods %}<a href="?period={{ p }}" class="{% if p == period %}is-active{% endif %}">{% if p == 'all' %}All time{% elif p == 'today' %}Today{% elif p == 'week' %}This week{% else %}This month{% endif %}</a>{% endfor %}
+</div>
+<div class="dash-grid">
+  <section class="panel"><h2>Most popular drinks</h2>
+    <ol class="rank">{% for r in popular %}<li><span>{{ r.product_name }}</span><strong>{{ r.units }} sold</strong></li>{% empty %}<li>No sales in this period.</li>{% endfor %}</ol></section>
+  <section class="panel"><h2>Sales by product</h2>
+    <table class="table"><thead><tr><th>Product</th><th class="num">Units</th><th class="num">Revenue</th><th class="num">Share</th></tr></thead>
+    <tbody>{% for r in sales %}<tr><td>{{ r.product_name }}</td><td class="num">{{ r.units }}</td><td class="num">€{{ r.revenue|floatformat:2 }}</td><td class="num">{{ r.share }}%</td></tr>{% empty %}<tr><td colspan="4" class="empty-cell">No sales in this period.</td></tr>{% endfor %}</tbody></table></section>
+</div>
+
+<section class="panel"><h2>Transaction history <a class="more" href="{% url 'dashboard:orders' %}">All orders →</a></h2>
+  {% include 'dashboard/_orders_table.html' with order_list=transactions %}</section>
+{% endblock %}

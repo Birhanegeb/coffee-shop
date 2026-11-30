@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Order {{ order.number }} · {{ shop_name }}{% endblock %}
+{% block content %}
+<section class="confirm">
+  <div class="confirm-head">
+    <span class="tick" aria-hidden="true">✓</span>
+    <h1>Thank you, your order is complete</h1>
+    <p class="muted">Order <strong>{{ order.number }}</strong> · {{ order.created_at|date:"d M Y, H:i" }} · Status: <span class="status">{{ order.get_status_display }}</span></p>
+  </div>
+  <table class="receipt">
+    <thead><tr><th>Drink</th><th>Size</th><th class="num">Qty</th><th class="num">Price</th><th class="num">Total</th></tr></thead>
+    <tbody>
+      {% for item in order.items.all %}
+      <tr><td>{{ item.product_name }}</td><td>{{ item.size_label }}</td><td class="num">{{ item.quantity }}</td><td class="num">€{{ item.unit_price|floatformat:2 }}</td><td class="num">€{{ item.line_total|floatformat:2 }}</td></tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr><td colspan="4">Total</td><td class="num">€{{ order.total|floatformat:2 }}</td></tr>
+      <tr><td colspan="4">Paid ({{ payment.get_method_display|lower }})</td><td class="num">€{{ payment.amount_received|floatformat:2 }}</td></tr>
+      {% if payment.method == 'cash' %}<tr class="change"><td colspan="4">Change returned</td><td class="num">€{{ payment.change_returned|floatformat:2 }}</td></tr>{% endif %}
+    </tfoot>
+  </table>
+  <a class="btn btn-primary" href="{% url 'products:menu' %}">Order something else</a>
+</section>
+{% endblock %}

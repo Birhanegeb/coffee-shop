@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Cart · {{ shop_name }}{% endblock %}
+{% block content %}
+<h1 class="page-title">Your cart</h1>
+{% if lines %}
+<div class="cart-layout">
+  <ul class="cart-list">
+    {% for line in lines %}
+    <li class="cart-line{% if line.problem %} has-problem{% endif %}">
+      <div class="cart-thumb">{% with product=line.variant.product %}{% if product.image %}<img src="{{ product.image.url }}" alt="">{% else %}{% include 'customer/_placeholder.html' %}{% endif %}{% endwith %}</div>
+      <div class="cart-info">
+        <strong>{{ line.variant.product.name }}</strong>
+        <span class="muted">{{ line.variant.get_size_display }} · €{{ line.unit_price|floatformat:2 }} each</span>
+        {% if line.problem %}<span class="form-error">{{ line.problem }}</span>{% endif %}
+      </div>
+      <div class="qty">
+        {% if not line.problem %}
+        <form method="post" action="{% url 'orders:cart_update' %}">{% csrf_token %}
+          <input type="hidden" name="variant_id" value="{{ line.variant.pk }}">
+          <button class="qty-btn" name="action" value="dec" aria-label="Decrease quantity">−</button>
+          <span class="qty-num" aria-live="polite">{{ line.quantity }}</span>
+          <button class="qty-btn" name="action" value="inc" aria-label="Increase quantity">+</button>
+        </form>
+        {% endif %}
+      </div>
+      <div class="line-total">{% if not line.problem %}€{{ line.line_total|floatformat:2 }}{% endif %}</div>
+      <form method="post" action="{% url 'orders:cart_remove' %}">{% csrf_token %}
+        <input type="hidden" name="variant_id" value="{{ line.variant.pk }}">
+        <button class="link-btn" aria-label="Remove {{ line.variant.product.name }}">Remove</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  <aside class="summary">
+    <h2>Order total</h2>
+    <p class="summary-total">€{{ total|floatformat:2 }}</p>
+    {% if has_problem %}<p class="form-error">Remove unavailable items to continue.</p>
+    {% else %}<a class="btn btn-primary btn-block" href="{% url 'orders:checkout' %}">Proceed to checkout</a>{% endif %}
+    <a class="btn btn-ghost btn-block" href="{% url 'products:menu' %}">Keep browsing</a>
+  </aside>
+</div>
+{% else %}
+<div class="empty-state"><p>Your cart is empty.</p><a class="btn btn-primary" href="{% url 'products:menu' %}">Browse the menu</a></div>
+{% endif %}
+{% endblock %}

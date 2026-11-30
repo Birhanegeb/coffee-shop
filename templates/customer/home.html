@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">Fresh to order</p>
+    <h1>Good coffee, made when you order it.</h1>
+    <p class="lead">Pick your drink and size, pay with the coins you have, and we make it fresh.</p>
+    <a class="btn btn-primary" href="{% url 'products:menu' %}">See the menu</a>
+  </div>
+</section>
+
+{% if categories %}
+<section class="chips" aria-label="Categories">
+  {% for c in categories %}<a class="chip" href="{% url 'products:menu' %}?category={{ c.slug }}">{{ c.name }}</a>{% endfor %}
+  <a class="chip chip-ghost" href="{% url 'products:menu' %}">All drinks</a>
+</section>
+{% endif %}
+
+<section>
+  <h2 class="section-title">Featured drinks</h2>
+  {% if featured %}<div class="grid">{% for product in featured %}{% include 'customer/_product_card.html' %}{% endfor %}</div>
+  {% else %}<p class="empty">No drinks are available right now.</p>{% endif %}
+</section>
+
+{% if popular %}
+<section>
+  <h2 class="section-title">Popular drinks</h2>
+  <div class="grid">{% for product in popular %}{% include 'customer/_product_card.html' %}{% endfor %}</div>
+</section>
+{% endif %}
+{% endblock %}

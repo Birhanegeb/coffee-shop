@@ -1,0 +1,43 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}{% if product %}Edit {{ product.name }}{% else %}New product{% endif %}{% endblock %}
+{% block content %}
+<div class="dash-head"><h1 class="dash-title">{% if product %}Edit {{ product.name }}{% else %}New product{% endif %}</h1>
+  <a class="btn btn-ghost" href="{% url 'dashboard:products' %}">Back</a></div>
+
+<form method="post" enctype="multipart/form-data" class="form-stack">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-error">{{ form.non_field_errors }}</div>{% endif %}
+
+  <section class="panel">
+    <h2>Details</h2>
+    <div class="fields">
+      {% for f in form.main_fields %}
+      <div class="field{% if f.field.widget.input_type == 'checkbox' %} field-check{% endif %}">
+        {% if f.field.widget.input_type == 'checkbox' %}{{ f }} {{ f.label_tag }}{% else %}{{ f.label_tag }} {{ f }}{% endif %}
+        {% if f.help_text %}<small class="muted">{{ f.help_text }}</small>{% endif %}
+        {{ f.errors }}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Sizes, prices and recipes</h2>
+    <p class="muted">Prices are in EUR. Enable the sizes customers can order; ingredient amounts are used per drink. Leave an amount blank if the size doesn't use that ingredient.</p>
+    <div class="size-grid">
+      {% for row in form.size_rows %}
+      <div class="size-card">
+        <div class="size-head"><label class="field-check">{{ row.enabled }} <strong>{{ row.label }}</strong></label></div>
+        <div class="field"><label for="{{ row.price.id_for_label }}">Price (€)</label>{{ row.price }}{{ row.price.errors }}</div>
+        {% for ing, f in row.recipe %}
+        <div class="field"><label for="{{ f.id_for_label }}">{{ ing.name }} ({{ ing.unit }})</label>{{ f }}{{ f.errors }}</div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="form-actions"><button class="btn btn-primary" type="submit">Save product</button>
+    <a class="btn btn-ghost" href="{% url 'dashboard:products' %}">Cancel</a></div>
+</form>
+{% endblock %}

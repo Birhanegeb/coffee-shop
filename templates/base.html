@@ -1,0 +1,36 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ shop_name }}{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/shop.css' %}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-row">
+      <a class="logo" href="{% url 'products:home' %}" aria-label="{{ shop_name }} home">
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M4 8h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8Zm13 1h1.5a2.5 2.5 0 0 1 0 5H17v-1.6h1.5a.9.9 0 0 0 0-1.8H17V9ZM6 20h11v1.5H6z"/></svg>
+        <span>{{ shop_name }}</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        <a href="{% url 'products:home' %}">Home</a>
+        <a href="{% url 'products:menu' %}">Menu</a>
+        <a class="cart-link" href="{% url 'orders:cart' %}">Cart <span id="cart-count" class="cart-count{% if not cart_count %} is-empty{% endif %}">{{ cart_count }}</span></a>
+      </nav>
+    </div>
+  </header>
+
+  {% if messages %}
+  <div class="container messages" role="status">
+    {% for m in messages %}<div class="msg msg-{{ m.tags }}">{{ m }}</div>{% endfor %}
+  </div>
+  {% endif %}
+
+  <main class="container">{% block content %}{% endblock %}</main>
+
+  <footer class="site-footer"><div class="container">{{ shop_name }} · All prices in EUR (€)</div></footer>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="{% static 'js/shop.js' %}" defer></script>
+</body>
+</html>

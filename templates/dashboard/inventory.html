@@ -1,0 +1,32 @@
+{% extends 'dashboard/base.html' %}
+{% block title %}Inventory{% endblock %}
+{% block content %}
+<div class="dash-head"><h1 class="dash-title">Inventory</h1>
+  <a class="btn btn-ghost" href="{% url 'dashboard:inventory_history' %}">View history</a></div>
+<div class="stock-grid">
+  {% for inv in inventories %}
+  <section class="panel stock-card{% if inv.is_low %} is-low{% endif %}">
+    <h2>{{ inv.ingredient.name }}
+      {% if inv.is_low %}<span class="pill pill-warn">Low stock</span>{% else %}<span class="pill pill-ok">OK</span>{% endif %}</h2>
+    <p class="stock-qty">{{ inv.quantity|floatformat:"-2" }} <small>{{ inv.ingredient.unit }}</small></p>
+    <p class="muted">Warn at or below {{ inv.min_threshold|floatformat:"-2" }} {{ inv.ingredient.unit }}</p>
+    {% if perms.inventory.change_inventory %}
+    <form method="post" action="{% url 'dashboard:inventory_refill' inv.pk %}" class="inline-form">{% csrf_token %}
+      <label>Refill (add)</label>
+      <input type="number" name="amount" step="0.01" min="0.01" placeholder="Amount ({{ inv.ingredient.unit }})" required>
+      <input type="text" name="note" maxlength="255" placeholder="Note (optional)">
+      <button class="btn btn-small btn-primary">Refill</button></form>
+    <form method="post" action="{% url 'dashboard:inventory_adjust' inv.pk %}" class="inline-form">{% csrf_token %}
+      <label>Adjust (set exact stock)</label>
+      <input type="number" name="quantity" step="0.01" min="0" placeholder="Counted quantity" required>
+      <input type="text" name="note" maxlength="255" placeholder="Reason (required)" required>
+      <button class="btn btn-small btn-ghost">Set stock</button></form>
+    <form method="post" action="{% url 'dashboard:inventory_threshold' inv.pk %}" class="inline-form">{% csrf_token %}
+      <label>Minimum stock threshold</label>
+      <input type="number" name="threshold" step="0.01" min="0" value="{{ inv.min_threshold|floatformat:'2u' }}" required>
+      <button class="btn btn-small btn-ghost">Save</button></form>
+    {% endif %}
+  </section>
+  {% empty %}<p class="empty">No ingredients.</p>{% endfor %}
+</div>
+{% endblock %}
