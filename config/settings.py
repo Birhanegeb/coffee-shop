@@ -176,7 +176,7 @@ MAILERS = {
 }
 SESSION_COOKIE_AGE = 60 * 30          # 30 minutes
 SESSION_SAVE_EVERY_REQUEST = True     # idle timeout: renews on each request
-SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+SESSION_EXPIRE_AT_BROWSER_CLOSE = False  # staff sessions still do: see accounts.signals
 
 # Staff sessions end after this many idle seconds (and when the browser closes).
 STAFF_IDLE_TIMEOUT_SECONDS = int(os.environ.get('STAFF_IDLE_TIMEOUT_SECONDS', '1800'))
